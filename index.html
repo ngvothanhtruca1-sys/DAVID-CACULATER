@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAVID</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f6fa;
+  --card:#ffffff;
+  --line:#e2e8f0;
+  --text:#0f172a;
+  --muted:#64748b;
+  --primary:#2563eb;
+  --primary-hover:#1d4ed8;
+  --green:#059669;
+  --green-bg:#ecfdf5;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --blue-bg:#eff6ff;
+  --shadow:0 4px 16px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 'Segoe UI',system-ui,-apple-system,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px}
+
+.hero{
+  background:linear-gradient(135deg,#1e3a8a,#2563eb);
+  color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:16px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  box-shadow:0 8px 24px rgba(37,99,235,.18);
+}
+.hero h1{margin:0;font-size:22px;letter-spacing:.5px}
+.hero .sub{font-size:13px;opacity:.9;margin-top:2px}
+.hero-pill{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+
+nav{display:flex;gap:8px;overflow:auto;margin:14px 0;padding-bottom:4px}
+button{
+  cursor:pointer;border:1px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--text);padding:10px 15px;font-weight:600;font-size:14px;
+  white-space:nowrap;transition:.15s ease;
+}
+button:hover{background:#f8fafc;border-color:#cbd5e1}
+button.active,.primary{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.22)}
+button.active:hover,.primary:hover{background:var(--primary-hover)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+h3{margin:0 0 12px 0;font-size:16px;color:var(--text);text-transform:uppercase;letter-spacing:.4px}
+h4{margin:16px 0 10px 0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.muted,small{color:var(--muted)}
+
+input,select{
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;color:var(--text);
+  padding:11px 12px;width:100%;min-width:0;font-size:15px;font-weight:600;transition:.15s;
+}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+input[readonly]{background:#f8fafc;color:#475569}
+label{display:block;font-size:12px;font-weight:700;color:#475569}
+label input,label select{margin-top:6px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.stat small{display:block;font-weight:700;font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+.stat b{display:block;font-size:21px;margin-top:6px;overflow-wrap:anywhere}
+
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.member-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.member-tabs button{padding:12px 8px;font-size:14px;font-weight:700}
+
+.hidden{display:none!important}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--primary)}
+
+.bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#10b981)}
+
+table{border-collapse:collapse;width:100%;min-width:740px;font-size:13px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;background:#f8fafc}
+.scroll{overflow:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.notice{padding:12px 16px;border:1px solid #bfdbfe;border-radius:12px;margin:12px 0;background:var(--blue-bg);color:#1e40af;font-weight:600}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.pos{background:var(--green-bg);color:var(--green);border:1px solid #a7f3d0}
+.badge.neg{background:var(--red-bg);color:var(--red);border:1px solid #fecaca}
+
+/* Khung kết quả chia tỷ lệ TO RÕ, ÍT CHỮ */
+.split-hero{
+  margin-top:14px;border-radius:14px;padding:16px;
+  border:2px solid #cbd5e1;background:#f8fafc;
+}
+.split-hero.pos{border-color:#6ee7b7;background:var(--green-bg)}
+.split-hero.neg{border-color:#fca5a5;background:var(--red-bg)}
+.split-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.split-item{background:#fff;border-radius:12px;padding:14px;border:1px solid rgba(15,23,42,.08);text-align:center}
+.split-item .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.split-item .val{font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.5px}
+
+.day-detail{background:#f8fafc;padding:12px;border-radius:10px;border:1px dashed #cbd5e1;margin-top:4px}
+@media(max-width:640px){
+  main{padding:12px}
+  .split-grid{grid-template-columns:1fr}
+  .split-item .val{font-size:24px}
+  .member-tabs button{padding:10px 4px;font-size:13px}
+}
+</style>
+</head>
+<body><main>
+
+<header class="hero">
+  <div>
+    <h1>DAVID CACULATER</h1>
+    <div class="sub">Quản lý & chia lợi nhuận nhóm 3 thành viên</div>
+  </div>
+  <div class="hero-pill">Dương 40/60 · Âm 50/50</div>
+</header>
+
+<nav>
+  <button class="active" data-tab="dashboard">Dashboard</button>
+  <button data-tab="calc">Tính lợi nhuận</button>
+  <button data-tab="history">Lịch sử</button>
+  <button data-tab="daily">Tổng kết ngày</button>
+  <button data-tab="monthly">Tổng kết tháng</button>
+  <button data-tab="settings">Cài đặt</button>
+</nav>
+
+<section id="dashboard" class="view">
+ <div class="row" style="margin-bottom:12px">
+   <h3 style="margin:0">Tổng quan tháng</h3>
+   <input id="dashMonth" type="month" style="max-width:180px">
+ </div>
+ <div class="grid">
+  <div class="stat"><small>Tổng lợi nhuận</small><b id="dProfit" class="blue">0 ₫</b></div>
+  <div class="stat"><small>Phần của bạn</small><b id="dMine" class="green">0 ₫</b></div>
+  <div class="stat"><small>Phần thành viên</small><b id="dTheirs" class="blue">0 ₫</b></div>
+  <div class="stat"><small>Số giao dịch</small><b id="dCount">0</b></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Hiệu suất thành viên</h3><div id="dMembers"></div></div>
+ <div class="card"><h3>Giao dịch gần đây</h3><div id="recent"></div></div>
+</section>
+
+<section id="calc" class="view hidden">
+ <div class="card">
+  <h3>Nhập số liệu</h3>
+  <div class="member-tabs" id="tabs"></div>
+  <div class="grid" style="margin-top:14px">
+   <label>THÀNH VIÊN<input id="memberName" readonly></label>
+   <label>NGÀY<input id="date" type="date"></label>
+  </div>
+  <h4>5 Khoản tiền (nhập âm nếu lỗ)</h4>
+  <div class="grid" id="amounts"></div>
+  <label style="margin-top:14px">TIỀN VỐN<input id="capital" type="number" step="any" placeholder="0"></label>
+  <div class="actions" style="justify-content:center;margin-top:16px">
+    <button class="primary" id="calculate" style="padding:12px 24px;font-size:15px">Tính toán</button>
+    <button id="clear" style="padding:12px 18px">Xóa ô nhập</button>
+  </div>
+
+  <div id="preview" class="hidden" style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
+   <div class="grid">
+     <div class="stat"><small>Tổng 5 khoản</small><b id="pTotal"></b></div>
+     <div class="stat"><small>Tiền vốn</small><b id="pCapital"></b></div>
+     <div class="stat"><small>Lãi / Lỗ lần này</small><b id="pProfit"></b></div>
+   </div>
+
+   <!-- KHUNG KẾT QUẢ TO RÕ, ÍT CHỮ -->
+   <div id="pDayPreview"></div>
+
+   <button class="primary" id="saveRecord" style="width:100%;margin-top:14px;padding:14px;font-size:16px">✓ Lưu giao dịch</button>
+  </div>
+ </div>
+</section>
+
+<section id="history" class="view hidden">
+ <div class="card">
+  <div class="row"><h3>Lịch sử giao dịch</h3><button id="csv">⇩ Xuất CSV</button></div>
+  <div class="member-tabs" id="historyTabs"></div>
+  <input id="historyMonth" type="month" style="max-width:180px;margin:14px 0">
+  <div id="historyTable" class="scroll"></div>
+ </div>
+</section>
+
+<section id="daily" class="view hidden">
+ <div class="card">
+  <div class="row" style="margin-bottom:12px">
+   <h3 style="margin:0">Tổng kết theo ngày</h3>
+   <div class="actions">
+    <select id="dayFilterMember" style="max-width:190px"></select>
+    <input id="dayFilterDate" type="date" style="max-width:170px">
+    <button id="btnTodayDay">Hôm nay</button>
+    <button id="btnAllDays">Tất cả ngày</button>
+   </div>
+  </div>
+  <div class="grid" style="margin:14px 0">
+   <div class="stat"><small>Tổng lãi / lỗ</small><b id="dayTotalProfit">0 ₫</b></div>
+   <div class="stat"><small>Bạn nhận</small><b id="dayTotalMine" class="green">0 ₫</b></div>
+   <div class="stat"><small>Thành viên nhận</small><b id="dayTotalTheirs" class="blue">0 ₫</b></div>
+  </div>
+  <div id="mDays" class="scroll"></div>
+ </div>
+</section>
+
+<section id="monthly" class="view hidden">
+ <div class="card">
+  <div class="row">
+   <h3 style="margin:0">Tổng kết theo tháng</h3>
+   <input id="month" type="month" style="max-width:180px">
+  </div>
+  <div class="grid" style="margin:14px 0">
+   <div class="stat"><small>Tổng lợi nhuận tháng</small><b id="mProfit">0 ₫</b></div>
+   <div class="stat"><small>Phần của bạn</small><b id="mMine" class="green">0 ₫</b></div>
+   <div class="stat"><small>Phần thành viên</small><b id="mTheirs" class="blue">0 ₫</b></div>
+  </div>
+  <h4>Chi tiết từng thành viên</h4>
+  <div id="mMembers"></div>
+ </div>
+</section>
+
+<section id="settings" class="view hidden">
+ <div class="card">
+   <h3>Tên 3 thành viên</h3>
+   <div class="grid" id="names"></div>
+   <button id="saveNames" class="primary" style="margin-top:14px">Lưu tên</button>
+ </div>
+ <div class="card">
+   <h3>Sao lưu & Khôi phục</h3>
+   <p class="muted" style="margin-top:0">Dữ liệu lưu trực tiếp trên trình duyệt máy này.</p>
+   <div class="actions">
+     <button id="backup">⇩ Tải backup JSON</button>
+     <label style="display:inline-block">Khôi phục JSON<input id="restore" type="file" accept=".json"></label>
+   </div>
+   <button id="wipe" style="color:var(--red);border-color:#fecaca;background:var(--red-bg);margin-top:14px">Xóa toàn bộ dữ liệu</button>
+ </div>
+</section>
+
+<div id="notice" class="notice hidden" role="status"></div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),KEY='team_profit_local_4060_v1';
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},month=()=>today().slice(0,7);
+let db={names:['Thành viên 1','Thành viên 2','Thành viên 3'],records:[]},who=0,pending=null,historyWho=0;
+try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.names)&&x.names.length===3&&Array.isArray(x.records))db=x}catch(e){}
+const fmt=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Number(n)||0)+' ₫',sum=a=>a.reduce((s,x)=>s+(Number(x)||0),0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){notify('Không lưu được dữ liệu.');return false}};
+function notify(s){$('notice').textContent=s;$('notice').classList.remove('hidden');setTimeout(()=>$('notice').classList.add('hidden'),4000)}
+function filtered(m,member=null){return db.records.filter(r=>(m==='all'||r.date.slice(0,7)===m)&&(member===null||r.member===member))}
+function setWho(i){who=i;renderTabs();$('memberName').value=db.names[i];$('date').value=today();clearForm()}
+function renderTabs(){
+  $('tabs').innerHTML=db.names.map((n,i)=>`<button data-who="${i}" class="${i===who?'active':''}">${esc(n)}</button>`).join('');
+  $('historyTabs').innerHTML=db.names.map((n,i)=>`<button data-hwho="${i}" class="${i===historyWho?'active':''}">${esc(n)}</button>`).join('');
+  document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>setWho(+b.dataset.who));
+  document.querySelectorAll('[data-hwho]').forEach(b=>b.onclick=()=>{historyWho=+b.dataset.hwho;renderTabs();renderHistory()});
+}
+$('amounts').innerHTML=Array.from({length:5},(_,i)=>`<label>KHOẢN ${i+1}<input id="a${i}" type="number" step="any" placeholder="0"></label>`).join('');
+function clearForm(){for(let i=0;i<5;i++)$('a'+i).value='';$('capital').value='';$('preview').classList.add('hidden');pending=null}
+
+function splitRule(profit){
+  const isPos = profit >= 0;
+  return {
+    mine: profit * (isPos ? 0.4 : 0.5),
+    theirs: profit * (isPos ? 0.6 : 0.5),
+    ratio: isPos ? '40/60' : '50/50',
+    isPos
+  };
+}
+
+function summarizeByMemberDay(records){
+  const map = {};
+  records.forEach(r => {
+    const k = `${r.date}__${r.member}`;
+    if(!map[k]) map[k] = { key: k, date: r.date, member: r.member, items: [], total: 0, capital: 0, profit: 0 };
+    map[k].items.push(r);
+    map[k].total += Number(r.total)||0;
+    map[k].capital += Number(r.capital)||0;
+    map[k].profit += Number(r.profit)||0;
+  });
+  return Object.values(map).map(g => {
+    const sp = splitRule(g.profit);
+    return { ...g, mine: sp.mine, theirs: sp.theirs, ratio: sp.ratio, isPos: sp.isPos };
+  }).sort((a,b) => b.date.localeCompare(a.date) || a.member - b.member);
+}
+
+function calc(){
+  let amounts=Array.from({length:5},(_,i)=>Number($('a'+i).value)||0),
+      capital=Number($('capital').value)||0,
+      dateVal=$('date').value||today();
+  let total=sum(amounts),
+      profit=total-capital,
+      sp=splitRule(profit);
+  pending={member:who,date:dateVal,amounts,capital,total,profit,mine:sp.mine,theirs:sp.theirs};
+
+  $('pTotal').textContent=fmt(total);
+  $('pCapital').textContent=fmt(capital);
+  $('pProfit').textContent=fmt(profit);
+  $('pProfit').className=profit>=0?'green':'red';
+
+  const sameDayRecords = db.records.filter(r => r.member === who && r.date === dateVal);
+  const dayProfitAfter = sum(sameDayRecords.map(r => r.profit)) + profit;
+  const daySplit = splitRule(dayProfitAfter);
+
+  // Giao diện TO RÕ, ÍT CHỮ cho khung tổng kết ngày
+  $('pDayPreview').innerHTML = `
+    <div class="split-hero ${daySplit.isPos?'pos':'neg'}">
+      <div class="row">
+        <strong style="font-size:15px">${esc(db.names[who])} · ${esc(dateVal)}</strong>
+        <span class="badge ${daySplit.isPos?'pos':'neg'}">Tỷ lệ ${daySplit.ratio}</span>
+      </div>
+      <div class="split-grid">
+        <div class="split-item">
+          <div class="lbl">Tổng ngày</div>
+          <div class="val ${daySplit.isPos?'green':'red'}">${fmt(dayProfitAfter)}</div>
+        </div>
+        <div class="split-item">
+          <div class="lbl">Bạn (${daySplit.isPos?'40%':'50%'})</div>
+          <div class="val ${daySplit.mine>=0?'green':'red'}">${fmt(daySplit.mine)}</div>
+        </div>
+        <div class="split-item">
+          <div class="lbl">${esc(db.names[who])} (${daySplit.isPos?'60%':'50%'})</div>
+          <div class="val ${daySplit.theirs>=0?'blue':'red'}">${fmt(daySplit.theirs)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  $('preview').classList.remove('hidden');
+}
+
+function renderDashboard(){
+  let rs = filtered($('dashMonth').value||month());
+  let dailyGroups = summarizeByMemberDay(rs);
+  let p = sum(dailyGroups.map(g=>g.profit)),
+      mine = sum(dailyGroups.map(g=>g.mine)),
+      theirs = sum(dailyGroups.map(g=>g.theirs));
+
+  $('dProfit').textContent=fmt(p);$('dProfit').className=p>=0?'blue':'red';
+  $('dMine').textContent=fmt(mine);$('dMine').className=mine>=0?'green':'red';
+  $('dTheirs').textContent=fmt(theirs);$('dTheirs').className=theirs>=0?'blue':'red';
+  $('dCount').textContent=rs.length;
+
+  let max=Math.max(1,...db.names.map((_,i)=>Math.abs(sum(dailyGroups.filter(g=>g.member===i).map(g=>g.profit)))));
+  $('dMembers').innerHTML=db.names.map((n,i)=>{
+    let mg = dailyGroups.filter(g=>g.member===i),
+        pr = sum(mg.map(g=>g.profit)),
+        th = sum(mg.map(g=>g.theirs)),
+        mi = sum(mg.map(g=>g.mine)),
+        cnt = rs.filter(r=>r.member===i).length;
+    return `<div class="stat" style="margin:10px 0">
+      <div class="row"><b style="font-size:16px">${esc(n)}</b><b class="${pr>=0?'green':'red'}">${fmt(pr)}</b></div>
+      <div class="row muted" style="margin-top:6px;font-size:13px">
+        <span>${cnt} GD (${mg.length} ngày)</span>
+        <span>Bạn: <b class="${mi>=0?'green':'red'}">${fmt(mi)}</b> · TV: <b class="${th>=0?'blue':'red'}">${fmt(th)}</b></span>
+      </div>
+      <div class="bar"><span style="width:${Math.abs(pr)/max*100}%"></span></div>
+    </div>`;
+  }).join('');
+
+  $('recent').innerHTML=rs.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,8).map(r=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${esc(db.names[r.member])}</b> · <span class="muted">${esc(r.date)}</span></span><b class="${r.profit>=0?'green':'red'}">${fmt(r.profit)}</b></div>`).join('')||'<p class="muted">Chưa có giao dịch.</p>';
+}
+
+function renderHistory(){
+  let rs=filtered($('historyMonth').value||'all',historyWho).sort((a,b)=>b.date.localeCompare(a.date));
+  $('historyTable').innerHTML=rs.length?`<table><thead><tr><th>Ngày</th><th>Tổng thu</th><th>Vốn</th><th>Lãi/lỗ</th><th>5 khoản</th><th></th></tr></thead><tbody>${rs.map(r=>`<tr><td><b>${esc(r.date)}</b></td><td>${fmt(r.total)}</td><td>${fmt(r.capital)}</td><td class="${r.profit>=0?'green':'red'}"><b>${fmt(r.profit)}</b></td><td class="muted">${r.amounts.map(fmt).join(' · ')}</td><td><button data-del="${esc(r.id)}" style="padding:6px 10px;font-size:12px">Xóa</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Chưa có giao dịch.</p>';
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Xóa giao dịch này?')){db.records=db.records.filter(r=>r.id!==b.dataset.del);save();renderAll()}});
+}
+
+function renderDaily(){
+  const allDaily = summarizeByMemberDay(db.records);
+  const fMem = $('dayFilterMember').value;
+  const fDate = $('dayFilterDate').value;
+  const filteredDays = allDaily.filter(g => (fMem === 'all' || String(g.member) === fMem) && (!fDate || g.date === fDate));
+
+  const dp = sum(filteredDays.map(g=>g.profit)),
+        dm = sum(filteredDays.map(g=>g.mine)),
+        dt = sum(filteredDays.map(g=>g.theirs));
+
+  $('dayTotalProfit').textContent=fmt(dp); $('dayTotalProfit').className=dp>=0?'green':'red';
+  $('dayTotalMine').textContent=fmt(dm); $('dayTotalMine').className=dm>=0?'green':'red';
+  $('dayTotalTheirs').textContent=fmt(dt); $('dayTotalTheirs').className=dt>=0?'blue':'red';
+
+  $('mDays').innerHTML = filteredDays.length ? `<table>
+    <thead>
+      <tr>
+        <th>Ngày</th>
+        <th>Thành viên</th>
+        <th>GD</th>
+        <th>Thu</th>
+        <th>Vốn</th>
+        <th>Tổng ngày</th>
+        <th>Tỷ lệ</th>
+        <th>Bạn</th>
+        <th>Thành viên</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      ${filteredDays.map((g, idx) => `
+        <tr>
+          <td><b>${esc(g.date)}</b></td>
+          <td><b>${esc(db.names[g.member])}</b></td>
+          <td>${g.items.length}</td>
+          <td>${fmt(g.total)}</td>
+          <td>${fmt(g.capital)}</td>
+          <td class="${g.profit>=0?'green':'red'}"><b>${fmt(g.profit)}</b></td>
+          <td><span class="badge ${g.isPos?'pos':'neg'}">${g.ratio}</span></td>
+          <td class="${g.mine>=0?'green':'red'}"><b>${fmt(g.mine)}</b></td>
+          <td class="${g.theirs>=0?'blue':'red'}"><b>${fmt(g.theirs)}</b></td>
+          <td><button data-toggle-day="${idx}" style="padding:5px 10px;font-size:12px">Chi tiết</button></td>
+        </tr>
+        <tr id="day-row-${idx}" class="hidden">
+          <td colspan="10">
+            <div class="day-detail">
+              ${g.items.map((it, k) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)">
+                <b>#${k+1}</b> · Thu <b>${fmt(it.total)}</b> − Vốn <b>${fmt(it.capital)}</b> = <b class="${it.profit>=0?'green':'red'}">${fmt(it.profit)}</b>
+                <span class="muted">(${it.amounts.map(fmt).join(', ')})</span>
+              </div>`).join('')}
+            </div>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>` : '<p class="muted">Không có dữ liệu.</p>';
+
+  document.querySelectorAll('[data-toggle-day]').forEach(btn => {
+    btn.onclick = () => $('day-row-' + btn.dataset.toggleDay).classList.toggle('hidden');
+  });
+}
+
+function renderMonthly(){
+  const mVal = $('month').value || month();
+  const rs = filtered(mVal);
+  const dailyGroups = summarizeByMemberDay(rs);
+
+  const p = sum(dailyGroups.map(g=>g.profit)),
+        mine = sum(dailyGroups.map(g=>g.mine)),
+        theirs = sum(dailyGroups.map(g=>g.theirs));
+
+  $('mProfit').textContent=fmt(p);$('mProfit').className=p>=0?'green':'red';
+  $('mMine').textContent=fmt(mine);$('mMine').className=mine>=0?'green':'red';
+  $('mTheirs').textContent=fmt(theirs);$('mTheirs').className=theirs>=0?'blue':'red';
+
+  $('mMembers').innerHTML=db.names.map((n,i)=>{
+    let mg = dailyGroups.filter(g=>g.member===i),
+        pr = sum(mg.map(g=>g.profit)),
+        mi = sum(mg.map(g=>g.mine)),
+        th = sum(mg.map(g=>g.theirs)),
+        posDays = mg.filter(g=>g.isPos).length,
+        negDays = mg.length - posDays;
+    return `<div class="stat" style="margin:10px 0">
+      <div class="row"><b style="font-size:16px">${esc(n)}</b><b class="${pr>=0?'green':'red'}">${fmt(pr)}</b></div>
+      <div class="row muted" style="margin-top:6px;font-size:13px">
+        <span>${posDays} ngày dương · ${negDays} ngày âm</span>
+        <span>Bạn: <b class="${mi>=0?'green':'red'}">${fmt(mi)}</b> · TV: <b class="${th>=0?'blue':'red'}">${fmt(th)}</b></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFilterOptions(){
+  const cur = $('dayFilterMember').value || 'all';
+  $('dayFilterMember').innerHTML = `<option value="all">Tất cả thành viên</option>` + db.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+  $('dayFilterMember').value = cur;
+}
+
+function renderNames(){$('names').innerHTML=db.names.map((n,i)=>`<label>THÀNH VIÊN ${i+1}<input data-name="${i}" value="${esc(n)}"></label>`).join('')}
+function renderAll(){renderTabs();renderFilterOptions();renderDashboard();renderHistory();renderDaily();renderMonthly();renderNames()}
+
+$('calculate').onclick=calc;$('clear').onclick=clearForm;
+$('saveRecord').onclick=()=>{if(!pending)return;db.records.push({...pending,id:Date.now().toString(36)+Math.random().toString(36).slice(2)});if(save()){notify('Đã lưu giao dịch!');clearForm();renderAll()}};
+function tab(id){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  if(id==='dashboard')renderDashboard();
+  if(id==='history')renderHistory();
+  if(id==='daily')renderDaily();
+  if(id==='monthly')renderMonthly();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+$('dashMonth').value=$('historyMonth').value=$('month').value=month();
+$('date').value=$('dayFilterDate').value=today();
+
+$('dashMonth').onchange=renderDashboard;
+$('historyMonth').onchange=renderHistory;
+$('month').onchange=renderMonthly;
+$('dayFilterMember').onchange=renderDaily;
+$('dayFilterDate').onchange=renderDaily;
+$('btnTodayDay').onclick=()=>{ $('dayFilterDate').value=today(); renderDaily(); };
+$('btnAllDays').onclick=()=>{ $('dayFilterDate').value=''; renderDaily(); };
+
+$('saveNames').onclick=()=>{db.names=[...document.querySelectorAll('[data-name]')].map((e,i)=>e.value.trim()||'Thành viên '+(i+1));if(save()){renderAll();$('memberName').value=db.names[who];notify('Đã lưu tên thành viên.')}};
+function download(name,data,type){let u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('backup').onclick=()=>download('team-profit-backup.json',JSON.stringify(db,null,2),'application/json');
+$('restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.names)||x.names.length!==3||!Array.isArray(x.records))throw Error('File không đúng định dạng');if(confirm('Khôi phục sẽ thay thế dữ liệu hiện tại. Tiếp tục?')){db=x;save();renderAll();notify('Đã khôi phục dữ liệu.')}}catch(err){notify('Lỗi khôi phục: '+err.message)}e.target.value=''};
+$('wipe').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu? Hành động này không thể hoàn tác.')){db.records=[];save();renderAll();notify('Đã xóa dữ liệu.')}};
+$('csv').onclick=()=>{
+  let rs=filtered($('historyMonth').value||'all',historyWho),
+      rows=[['Ngày','Thành viên','Khoản 1','Khoản 2','Khoản 3','Khoản 4','Khoản 5','Tổng thu','Vốn','Lãi/lỗ'],...rs.map(r=>[r.date,db.names[r.member],...r.amounts,r.total,r.capital,r.profit])];
+  download('lich-su-'+db.names[historyWho]+'.csv','\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')
+};
+renderAll();setWho(0);
+})();
+</script></body></html>
